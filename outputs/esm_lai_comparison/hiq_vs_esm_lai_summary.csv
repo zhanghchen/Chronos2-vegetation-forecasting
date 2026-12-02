@@ -1,0 +1,7 @@
+site,esm_model,hiq_lat,hiq_lon,esm_matched_lat,esm_matched_lon,esm_cell_distance_km,n_months_overlap,monthly_corr,annual_mean_anomaly_corr,hiq_mean,esm_mean,hiq_std,esm_std,hiq_relative_noise_fraction,esm_relative_noise_fraction
+low_amplitude,CESM2,37.525000000000006,-117.55833330000002,37.225,-117.5,33.7,179,0.327,0.224,0.321,0.001,0.078,0.001,0.583,0.626
+low_amplitude,IPSL-CM6A-LR,37.525000000000006,-117.55833330000002,38.028,-117.5,56.1,179,0.698,0.173,0.321,0.092,0.078,0.084,0.583,0.408
+high_amplitude_deciduous,CESM2,36.23333333333333,-84.47499996666667,36.283,-85.0,47.3,179,0.9,0.151,2.605,2.569,1.858,1.261,0.168,0.338
+high_amplitude_deciduous,IPSL-CM6A-LR,36.23333333333333,-84.47499996666667,36.761,-85.0,75.1,179,0.909,0.509,2.605,2.206,1.858,1.284,0.168,0.118
+evergreen,CESM2,30.525,-82.43333330000002,30.628,-82.5,13.1,179,0.154,0.282,3.864,3.485,1.201,0.188,0.791,0.94
+evergreen,IPSL-CM6A-LR,30.525,-82.43333330000002,30.423,-82.5,13.0,179,0.548,-0.011,3.864,2.958,1.201,0.312,0.791,0.402
