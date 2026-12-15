@@ -1,0 +1,57 @@
+% Standalone LaTeX table: self-consistent ESM-LAI re-evaluation results.
+% Each LAI source (HiQ-LAI / CESM2 / IPSL-CM6A-LR) is scored against ITS OWN
+% ground truth (see Code/esm_selfconsistent_experiment.py) - zero-shot
+% Chronos-2, fixed 12-year rolling context window, real gridMET weather
+% throughout, mean over available held-out folds (4 for HiQ-LAI/CESM2,
+% 3 for IPSL-CM6A-LR, since IPSL's land-hist coverage stops at 2014).
+%
+% IMPORTANT: unlike the reference table this mimics, MSE is NOT color-coded
+% here and should not be compared across the three source columns - each
+% source's LAI is on a different native scale (e.g. CESM2's simulated LAI at
+% the low_amplitude pixel is ~0.001 vs. HiQ-LAI's ~0.3), so a numerically
+% smaller MSE does not mean a better forecast. Only R^2 (scale-free) is
+% color-coded: red = best (highest) of the 3 sources for that pixel,
+% blue = second-best.
+%
+% Compile with: pdflatex (needs amsmath, booktabs, xcolor packages), or
+% paste the tabular environment into an existing document's table.
+\documentclass{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{multirow}
+\begin{document}
+
+\begin{table}[t]
+\centering
+\caption{Self-consistent re-evaluation: zero-shot Chronos-2, fixed 12-year rolling context window,
+real gridMET climate covariates throughout. Each LAI source is scored against \emph{its own} ground
+truth for the held-out year (HiQ-LAI vs.\ real observed HiQ-LAI; CESM2 vs.\ CESM2's own matched-grid-cell
+value; IPSL-CM6A-LR vs.\ its own matched-grid-cell value) --- never cross-compared against a different
+source's ground truth. Values are the mean over available held-out folds (4 folds: 2012--2015 for
+HiQ-LAI/CESM2; 3 folds: 2012--2014 for IPSL-CM6A-LR, limited by its land-hist coverage). Best R$^2$ per
+pixel in \textcolor{red}{red}, second-best in \textcolor{blue}{blue}. MSE is \emph{not} color-coded or
+cross-source comparable (each source's LAI is on a different native physical scale) and is reported for
+transparency only.}
+\label{tab:esm_selfconsistent}
+\small
+\begin{tabular}{l|cc|cc|cc}
+\toprule
+\multirow{2}{*}{Pixel} & \multicolumn{2}{c|}{HiQ-LAI} & \multicolumn{2}{c|}{CESM2} & \multicolumn{2}{c}{IPSL-CM6A-LR} \\
+ & MSE & R$^2$ & MSE & R$^2$ & MSE & R$^2$ \\
+\midrule
+low\_amplitude            & 0.002 & 0.320 & 0.000 & \textcolor{blue}{0.767} & 0.000 & \textcolor{red}{0.889} \\
+high\_amplitude\_deciduous & 0.153 & \textcolor{blue}{0.954} & 0.298 & 0.802 & 0.048 & \textcolor{red}{0.968} \\
+evergreen                 & 1.148 & $-$2.925 & 0.019 & \textcolor{blue}{$-$1.096} & 0.011 & \textcolor{red}{0.878} \\
+px004\_trees\_ne           & 0.082 & 0.795 & 0.001 & \textcolor{blue}{0.813} & 0.003 & \textcolor{red}{0.990} \\
+px005\_trees\_bd           & 0.029 & \textcolor{red}{0.961} & 0.138 & \textcolor{blue}{0.907} & 0.281 & 0.879 \\
+px011\_grass\_man          & 0.041 & 0.787 & 0.024 & \textcolor{blue}{0.846} & 0.003 & \textcolor{red}{0.987} \\
+px050\_shrubs\_ne          & 0.004 & \textcolor{red}{0.787} & 0.104 & \textcolor{blue}{$-$0.018} & 0.018 & $-$0.551 \\
+\midrule
+Best ($1^{st}$) count     & \multicolumn{2}{c|}{2} & \multicolumn{2}{c|}{0} & \multicolumn{2}{c}{5} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}
