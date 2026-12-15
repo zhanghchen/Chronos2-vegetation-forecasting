@@ -41,7 +41,7 @@ def get(site, source, col):
     return float(r[col].values[0]) if len(r) else float("nan")
 
 
-def wrap_text(ax, x, y, text, size=11, color=INK, width_chars=86, line_h=0.030, bold=False, align="left"):
+def wrap_text(ax, x, y, text, size=11, color=INK, width_chars=100, line_h=0.030, bold=False, align="left"):
     import textwrap
     lines = []
     for para in text.split("\n"):
