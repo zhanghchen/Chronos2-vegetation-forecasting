@@ -13,8 +13,15 @@ import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 import pandas as pd
 
+# Nimbus Roman is the URW metric-compatible clone of Times New Roman bundled
+# with matplotlib's font set; matplotlib falls through to it when "Times New
+# Roman" itself isn't installed on the host.
+plt.rcParams["font.family"] = "serif"
+plt.rcParams["font.serif"] = ["Times New Roman", "Nimbus Roman", "DejaVu Serif"]
+
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 ESM_OUT = PROJECT_DIR / "outputs" / "esm_lai_comparison"
+FIG_DIR = ESM_OUT / "selfconsistent_figures"
 OUT_PDF = ESM_OUT / "ESM_LAI_SelfConsistent_Report.pdf"
 
 metrics = pd.read_csv(ESM_OUT / "esm_selfconsistent_metrics.csv")
@@ -41,7 +48,7 @@ def wrap_text(ax, x, y, text, size=11, color=INK, width_chars=86, line_h=0.030, 
         lines.extend(textwrap.wrap(para, width=width_chars) or [""])
     for i, line in enumerate(lines):
         ax.text(x, y - i * line_h, line, fontsize=size, color=color, fontweight="bold" if bold else "normal",
-                family="DejaVu Sans", ha=align, va="top", transform=ax.transAxes)
+                ha=align, va="top", transform=ax.transAxes)
     return y - len(lines) * line_h
 
 
@@ -81,7 +88,7 @@ with PdfPages(OUT_PDF) as pdf:
         "- Zero-shot Chronos-2, fixed 12-year rolling context window (same design as this project's "
         "existing LOYO-CV protocol). Held-out years capped by each ESM's coverage: 2012-2015 (CESM2), "
         "2012-2014 (IPSL-CM6A-LR, whose land-hist run stops at 2014-12).")
-    ax.text(0.5, 0.04, "Page 1 of 4  |  see page 2 for the results table, pages 3-4 for analysis",
+    ax.text(0.5, 0.04, "Page 1 of 11  |  page 2: results table, pages 3-9: per-pixel figures, pages 10-11: analysis",
             fontsize=9, color="#8B9382", ha="center", transform=ax.transAxes)
     pdf.savefig(fig); plt.close(fig)
 
@@ -128,7 +135,7 @@ with PdfPages(OUT_PDF) as pdf:
         best_src, second_src = ranked[0], ranked[1]
         best_count[best_src] += 1
         ax.text(col_x["pixel"], y, site, fontsize=9.8, ha="left", va="center",
-                family="monospace", transform=ax.transAxes)
+                transform=ax.transAxes)
         for src in SOURCES:
             mse = get(site, src, "MSE")
             r2 = r2s[src]
@@ -150,11 +157,28 @@ with PdfPages(OUT_PDF) as pdf:
                 fontweight="bold", ha="center", va="center", color=color, transform=ax.transAxes)
     ax.plot([0.03, 0.96], [y - row_h / 2, y - row_h / 2], color=INK, lw=1.3, transform=ax.transAxes)
 
-    ax.text(0.5, 0.05, "Page 2 of 4  |  LaTeX source: outputs/esm_lai_comparison/selfconsistent_results_table.tex",
+    ax.text(0.5, 0.05, "Page 2 of 11  |  LaTeX source: outputs/esm_lai_comparison/selfconsistent_results_table.tex",
             fontsize=8.5, color="#8B9382", ha="center", transform=ax.transAxes)
     pdf.savefig(fig); plt.close(fig)
 
-    # ---------------- PAGE 3: analysis / findings ----------------
+    # ---------------- PAGES 3-9: per-pixel result figures ----------------
+    for i, site in enumerate(SITES):
+        fig_path = FIG_DIR / f"{site}_selfconsistent.png"
+        img = plt.imread(fig_path)
+        fig = plt.figure(figsize=(11, 8.5))
+        ax = fig.add_axes([0, 0, 1, 1]); ax.axis("off")
+        ax.text(0.5, 0.965, f"Figure {i + 1}. {site} — self-consistent forecast vs. own ground truth",
+                fontsize=13, fontweight="bold", ha="center", color=INK, transform=ax.transAxes)
+        img_ax = fig.add_axes([0.03, 0.05, 0.94, 0.88])
+        img_ax.imshow(img)
+        img_ax.axis("off")
+        r2_bits = ", ".join(f"{src} R²={get(site, src, 'R2'):.3f}" for src in SOURCES)
+        ax.text(0.5, 0.025, r2_bits, fontsize=9, color="#5C6355", ha="center", transform=ax.transAxes)
+        ax.text(0.5, 0.012, f"Page {3 + i} of 11", fontsize=8.5, color="#8B9382", ha="center",
+                transform=ax.transAxes)
+        pdf.savefig(fig); plt.close(fig)
+
+    # ---------------- PAGE 10: analysis / findings ----------------
     fig = plt.figure(figsize=(8.5, 11))
     ax = fig.add_axes([0, 0, 1, 1]); ax.axis("off")
     ax.text(0.5, 0.95, "Analysis", fontsize=17, fontweight="bold", ha="center", color=INK, transform=ax.transAxes)
@@ -191,10 +215,10 @@ with PdfPages(OUT_PDF) as pdf:
         "2012 (that was the first experiment's question); it means the model extrapolates IPSL-CM6A-LR's "
         "own simulated trajectory correctly.")
 
-    ax.text(0.5, 0.04, "Page 3 of 4", fontsize=9, color="#8B9382", ha="center", transform=ax.transAxes)
+    ax.text(0.5, 0.04, "Page 10 of 11", fontsize=9, color="#8B9382", ha="center", transform=ax.transAxes)
     pdf.savefig(fig); plt.close(fig)
 
-    # ---------------- PAGE 4: caveat ----------------
+    # ---------------- PAGE 11: caveat ----------------
     fig = plt.figure(figsize=(8.5, 11))
     ax = fig.add_axes([0, 0, 1, 1]); ax.axis("off")
     ax.text(0.5, 0.95, "Analysis (continued)", fontsize=17, fontweight="bold", ha="center", color=INK, transform=ax.transAxes)
@@ -212,7 +236,7 @@ with PdfPages(OUT_PDF) as pdf:
         "R² should be read alongside the data-quality comparison (page 2 of ESM_LAI_Investigation.pptx) "
         "and the per-pixel timeline figures, not in isolation.")
 
-    ax.text(0.5, 0.04, "Page 4 of 4", fontsize=9, color="#8B9382", ha="center", transform=ax.transAxes)
+    ax.text(0.5, 0.04, "Page 11 of 11", fontsize=9, color="#8B9382", ha="center", transform=ax.transAxes)
     pdf.savefig(fig); plt.close(fig)
 
 print(f"Saved {OUT_PDF}")
