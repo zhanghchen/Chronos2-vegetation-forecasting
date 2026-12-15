@@ -91,14 +91,11 @@ with PdfPages(OUT_PDF) as pdf:
     y = wrap_text(ax, 0.07, y, "Background", size=13, bold=True, color=RED)
     y -= 0.012
     y = wrap_text(ax, 0.07, y,
-        "Prof. Wang suggested that HiQ-LAI's data quality may explain weak inter-annual-variability "
-        "forecasting in high-volatility periods (e.g. the evergreen/2012 drought fold already documented "
-        "in this project). Two earlier experiments imported ESM-simulated LAI (CESM2/CLM5, "
-        "IPSL-CM6A-LR/ORCHIDEE, both CMIP6 land-hist) as an alternative historical-context source. The "
-        "first rerun scored every forecast against real observed HiQ-LAI regardless of context source. "
-        "At the last meeting, Prof. Wang raised a methodological objection: a forecast built from ESM "
-        "context should be scored against that SAME ESM's own simulated value for the held-out year, not "
-        "against HiQ-LAI - conflating the two is comparing different questions.")
+        "After the last meeting, I recompared the forecasts produced from each LAI data source against "
+        "that source's own ground truth and recalculated the corresponding metrics (MSE, R²). This "
+        "produced a materially different picture from the earlier comparison. This PDF presents those "
+        "results so readers can see, more directly, the LAI-forecasting differences driven by the choice "
+        "of data source.")
     y -= 0.025
     y = wrap_text(ax, 0.07, y, "What changed in this re-evaluation", size=13, bold=True, color=RED)
     y -= 0.012
