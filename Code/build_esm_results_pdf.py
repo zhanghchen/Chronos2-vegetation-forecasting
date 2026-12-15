@@ -41,11 +41,35 @@ def get(site, source, col):
     return float(r[col].values[0]) if len(r) else float("nan")
 
 
-def wrap_text(ax, x, y, text, size=11, color=INK, width_chars=100, line_h=0.030, bold=False, align="left"):
-    import textwrap
+def _text_width_axes(fig, ax, s, size, bold):
+    # Measures the actual rendered width of s (in axes-fraction units) via a
+    # throwaway text artist, so wrapping matches this font's real metrics
+    # instead of guessing from a fixed character count.
+    renderer = fig.canvas.get_renderer()
+    t = ax.text(0, 0, s, fontsize=size, fontweight="bold" if bold else "normal", transform=ax.transAxes)
+    bbox = t.get_window_extent(renderer=renderer)
+    t.remove()
+    inv = ax.transAxes.inverted()
+    x0, _ = inv.transform((bbox.x0, bbox.y0))
+    x1, _ = inv.transform((bbox.x1, bbox.y1))
+    return x1 - x0
+
+
+def wrap_text(ax, x, y, text, size=11, color=INK, right=0.93, line_h=0.030, bold=False, align="left"):
+    fig = ax.figure
+    max_w = right - x
     lines = []
     for para in text.split("\n"):
-        lines.extend(textwrap.wrap(para, width=width_chars) or [""])
+        words = para.split(" ")
+        cur = ""
+        for w in words:
+            trial = f"{cur} {w}".strip()
+            if cur and _text_width_axes(fig, ax, trial, size, bold) > max_w:
+                lines.append(cur)
+                cur = w
+            else:
+                cur = trial
+        lines.append(cur)
     for i, line in enumerate(lines):
         ax.text(x, y - i * line_h, line, fontsize=size, color=color, fontweight="bold" if bold else "normal",
                 ha=align, va="top", transform=ax.transAxes)
