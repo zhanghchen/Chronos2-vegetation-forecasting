@@ -45,9 +45,11 @@ def main():
     for site, site_dir in SITES.items():
         hiq_series, lat, lon = hiq_monthly_for(site, site_dir)
         series_by_source = {"HiQ-LAI": hiq_series}
+        coords_by_source = {"HiQ-LAI": (lat, lon)}
         for model in esm.ESM_SOURCES:
-            s, _, _ = esm.get_monthly_series(model, lat, lon)
+            s, mlat, mlon = esm.get_monthly_series(model, lat, lon)
             series_by_source[model] = s
+            coords_by_source[model] = (mlat, mlon)
 
         fig, axes = plt.subplots(3, 1, figsize=(13, 9), sharex=True)
         for ax, source in zip(axes, SOURCES):
@@ -63,18 +65,19 @@ def main():
             mse_mean = sub_metrics["MSE"].mean()
             r2_mean = sub_metrics["R2"].mean()
             n = len(sub_metrics)
+            clat, clon = coords_by_source[source]
             ax.set_ylabel(source, fontsize=10)
-            ax.set_title(f"{source}  |  mean MSE={mse_mean:.4f}, mean R²={r2_mean:.3f} (n={n} folds, own ground truth)",
-                         fontsize=10, loc="left")
+            ax.set_title(f"{source}  (lat={clat:.3f}, lon={clon:.3f})  |  mean MSE={mse_mean:.4f}, mean R²={r2_mean:.3f} "
+                         f"(n={n} folds, own ground truth)", fontsize=10, loc="left")
             ax.legend(loc="upper left", fontsize=8, handles=[
                 plt.Line2D([0], [0], color=SOURCE_COLORS[source], alpha=0.55, label=f"{source} actual"),
                 plt.Line2D([0], [0], color="black", ls="--", label="Chronos-2 forecast (held-out folds)"),
             ])
 
         axes[-1].set_xlabel("Date")
-        fig.suptitle(f"{site}  (lat={lat:.3f}, lon={lon:.3f})  —  each row scored against its own source's ground truth",
-                     fontsize=12)
-        fig.tight_layout(rect=[0, 0, 1, 0.95])
+        fig.suptitle(f"{site}\neach row uses that source's own matched grid cell (lat/lon per row, not identical across rows) "
+                     f"and is scored against its own ground truth", fontsize=11)
+        fig.tight_layout(rect=[0, 0, 1, 0.92])
         out_path = OUT_DIR / f"{site}_selfconsistent.png"
         fig.savefig(out_path, dpi=150)
         plt.close(fig)
